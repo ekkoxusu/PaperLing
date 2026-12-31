@@ -6,11 +6,11 @@
 <title>纸译 PaperLing · Mac 菜单栏翻译工具</title>
 <meta name="description" content="在 Mac 上选中文字、输入或截图，一键查看译文。纸译支持 Apple 翻译与五种云端翻译引擎。">
 <link rel="canonical" href="https://www.46666666.xyz/zhiyi/">
-<link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=tea1">
 </head>
 <body>
 <header><nav class="wrap"><a class="brand" href="./"><img src="icon.png" alt="">纸译 <span>PaperLing</span></a>
-<a href="#features">使用方式</a><a href="#privacy">隐私</a><a href="https://github.com/ekkoxusu/PaperLing">GitHub ↗</a><a class="pill" href="#download">下载</a></nav></header>
+<a href="#features">使用方式</a><a href="#privacy">隐私</a><a href="#tea" class="tea-link">下午茶</a><a href="https://github.com/ekkoxusu/PaperLing">GitHub ↗</a><a class="pill" href="#download">下载</a></nav></header>
 <main>
 <section class="hero wrap">
 <div class="copy">
@@ -58,6 +58,20 @@
 <p>双击打开 DMG，将左侧的纸译拖入右侧的「应用程序」文件夹。复制完成后，推出磁盘映像，从「应用程序」打开纸译。</p><p>当前为本地签名版，未经 Apple 公证，系统可能提示无法验证开发者。</p>
 <a href="SHA256SUMS">校验下载文件</a>　·　<a href="https://github.com/ekkoxusu/PaperLing/releases/tag/v1.0.1">GitHub 备用下载 ↗</a>
 </section>
+<section id="tea" class="wrap block">
+<div class="invitation">
+<div class="eyebrow"><i></i> 支持纸译</div>
+<h2>请作者喝个下午茶？</h2>
+<p>如果纸译帮你读懂了一段话，欢迎请我喝杯茶。<br>也可以去 GitHub 留个建议，告诉我哪里还能更顺手。</p>
+<a href="https://github.com/ekkoxusu/PaperLing/issues">给纸译提建议 ↗</a>
+</div>
+<div class="treat">
+<button id="card" type="button" aria-label="显示微信收款码" aria-expanded="false">
+<span class="side front"><span id="snack" aria-hidden="true">🍵</span><strong>请作者一份下午茶</strong><span>点一下，翻开卡片 ↻</span></span>
+<span class="side back"><img width="224" height="224" alt="微信收款二维码" src="tea.jpg"><strong>微信扫一扫 · 金额随心</strong></span>
+</button>
+</div>
+</section>
 </main>
 <footer class="wrap"><strong>纸译 PaperLing</strong><a href="https://github.com/ekkoxusu/PaperLing">查看源码 ↗</a><a href="https://github.com/ekkoxusu/PaperLing/issues">问题反馈 ↗</a></footer>
 <script>
@@ -67,5 +81,19 @@ tabs.forEach((tab,i)=>tab.onclick=()=>{
  pic.src=i?'window.png':'empty.png';
  pic.alt=i?'翻译窗口示例，See you tomorrow. 译为明天见。':'快捷键唤起输入框示例';
 });
+const card=document.getElementById('card'), snack=document.getElementById('snack');
+const menu=['🍵','🥐','🍰','☕','🍮','🧋','🍪'];
+function serve(){
+ const choices=menu.filter(item=>item!==snack.textContent);
+ snack.textContent=choices[Math.floor(Math.random()*choices.length)];
+}
+serve();
+function flip(open){
+ card.setAttribute('aria-expanded',String(open));
+ card.setAttribute('aria-label',open?'收起微信收款码':'显示微信收款码');
+ if(!open)serve();
+}
+card.addEventListener('click',()=>flip(card.getAttribute('aria-expanded')!=='true'));
+card.addEventListener('keydown',event=>{if(event.key==='Escape')flip(false)});
 </script>
 </body></html>

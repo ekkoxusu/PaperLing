@@ -32,3 +32,18 @@ footer{border-top:1px solid #3921151c}footer strong{font-size:16px}
 }
 @media(max-width:375px){.brand span{display:none}.copy br:not(h1 br){display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#tea{display:flex;align-items:center;justify-content:space-between;padding:64px 8%;gap:28px}
+#tea h2{margin:14px 0 0}
+.invitation a{color:#ad3c14;font-weight:600}
+.treat{perspective:1100px}
+#card{display:block;width:270px;height:282px;padding:0;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.2,1);border-radius:26px;color:#662b14}
+#card[aria-expanded=true]{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;box-shadow:0 18px 35px -15px #76381840;border:1px solid #f1dac4}
+.front{background:linear-gradient(140deg,#fff5e5,#ffdfbe);gap:6px;font-size:14px}
+.front strong{font-size:20px}.front span:last-child{color:#904122}
+#snack{font-size:84px;line-height:1.45;transition:transform .25s}
+#card:hover #snack{transform:rotate(-8deg) scale(1.07)}
+.back{background:white;transform:rotateY(180deg);font-size:14px;color:#156742}
+.back img{display:block;width:224px;height:224px}
+@media(max-width:800px){#tea{flex-direction:column;text-align:center;padding:38px 0 50px}#tea .eyebrow{justify-content:center}nav .tea-link[href]{display:block}nav>a[href*="github"]{display:none}}
+@media(prefers-reduced-motion:reduce){#card,#snack{transition:none}}
