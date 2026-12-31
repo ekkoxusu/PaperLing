@@ -28,7 +28,7 @@ kbd{display:inline-block;border:1px solid #dacfc5;box-shadow:0 3px #ebe3db;backg
 #download h2{margin:6px 0}#download p{max-width:570px;margin:16px auto}#download a:not(.cta){text-decoration:underline;text-underline-offset:4px}
 footer{border-top:1px solid #3921151c}footer strong{font-size:16px}
 @media(max-width:800px){
- nav,footer{gap:16px;height:66px;font-size:13px}.hero{grid-template-columns:1fr;gap:38px;padding:44px 0}.scene{border-radius:22px}.columns{grid-template-columns:1fr;gap:30px}.block{padding:36px 0}h1{font-size:clamp(38px,10.8vw,58px)}.copy p{font-size:15px}.brand{font-size:17px}nav>a[href^="#"]:not(.pill){display:none}.pill{padding:6px 16px}.brand img{width:38px}h2{margin-bottom:18px}h3{margin-top:8px}.switch button{padding:3px 13px;font-size:12px}footer strong{font-size:14px}footer{gap:10px}
+ nav,footer{gap:16px;height:66px;font-size:13px}.hero{grid-template-columns:1fr;gap:38px;padding:44px 0}.scene{border-radius:22px}.columns{grid-template-columns:1fr;gap:30px}.block{padding:36px 0}h1{font-size:clamp(38px,10.8vw,58px)}.copy p{font-size:15px}.brand{font-size:17px}nav>a[href^="#"]:not(.pill):not(.tea-link){display:none}.pill{padding:6px 16px}.brand img{width:38px}h2{margin-bottom:18px}h3{margin-top:8px}.switch button{padding:3px 13px;font-size:12px}footer strong{font-size:14px}footer{gap:10px}
 }
 @media(max-width:375px){.brand span{display:none}.copy br:not(h1 br){display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
