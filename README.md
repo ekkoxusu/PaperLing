@@ -1,6 +1,6 @@
 # 纸译 PaperLing
 
-[官网](https://www.46666666.xyz/zhiyi/) · [下载 macOS 版](https://github.com/ekkoxusu/PaperLing/releases/latest) · [反馈](https://github.com/ekkoxusu/PaperLing/issues)
+[官网](https://www.46666666.xyz/zhiyi/) · [下载 macOS 版](https://github.com/ekkoxusu/PaperLing/releases/latest/download/PaperLing-macOS-arm64.dmg) · [反馈](https://github.com/ekkoxusu/PaperLing/issues)
 
 用快捷键唤起的 macOS 菜单栏翻译工具。支持输入、划词和截图翻译。
 
@@ -8,7 +8,7 @@
 
 ## 安装
 
-macOS 15 或更高版本。当前二进制为 Apple Silicon 本机临时签名版本，未公证。双击纸译.app，首次启动显示输入框。之后可用菜单栏折纸鸟图标或快捷键。移动应用后可能需要重新授权。
+macOS 15 或更高版本。当前二进制为 Apple Silicon 本机临时签名版本，未公证。双击 DMG，将左侧纸译拖到右侧的「应用程序」文件夹。复制完成后推出磁盘映像，从「应用程序」打开纸译。首次启动显示输入框。之后可用菜单栏折纸鸟图标或快捷键。移动应用后可能需要重新授权。
 
 ## 操作
 
@@ -35,3 +35,7 @@ Apple 翻译首次使用可能要求下载语言包。请按系统提示下载�
 ## 系统权限
 
 菜单栏折纸鸟 → 设置 → 通用 → 系统权限。点击对应的「去授权」，在系统设置中打开纸译的开关。已授权时可点击「管理权限」。返回窗口自动检查，也可手动刷新。若录屏权限变更后仍未生效，请完全退出再打开纸译。仅键入或粘贴翻译无需开启这两项权限。
+
+## 打包 DMG
+
+在 macOS 运行 ./build.sh 后，在独立 Python 环境安装 dmgbuild==1.6.7，再运行 ./packaging/make-dmg.sh。脚本会生成带拖拽提示和 Applications 快捷方式的磁盘映像，并校验映像。

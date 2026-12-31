@@ -1,0 +1,16 @@
+files = [defines['app']]
+symlinks = {'Applications': '/Applications'}
+icon = defines['icon']
+format = 'UDZO'
+size = '24M'
+background = defines['art'] + '/guide.png'
+window_rect = ((220, 180), (620, 370))
+icon_locations = {'纸译.app': (152, 212), 'Applications': (468, 212)}
+icon_size = 104
+text_size = 14
+default_view = 'icon-view'
+show_toolbar = False
+show_status_bar = False
+show_pathbar = False
+show_sidebar = False
+arrange_by = None
