@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>纸译 PaperLing · Mac 菜单栏翻译工具</title>
+<meta name="description" content="在 Mac 上选中文字、输入或截图，一键查看译文。纸译支持 Apple 翻译与五种云端翻译引擎。">
+<link rel="canonical" href="https://www.46666666.xyz/zhiyi/">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><nav class="wrap"><a class="brand" href="./"><img src="icon.png" alt="">纸译 <span>PaperLing</span></a>
+<a href="#features">使用方式</a><a href="#privacy">隐私</a><a href="https://github.com/ekkoxusu/PaperLing">GitHub ↗</a><a class="pill" href="#download">下载</a></nav></header>
+<main>
+<section class="hero wrap">
+<div class="copy">
+<div class="eyebrow"><i></i> macOS 菜单栏翻译工具</div>
+<h1>选中一句，<br><em>译文就在眼前。</em></h1>
+<p>读外文、查单词、看截图，按下快捷键就能翻译。<br>看完按 Esc，回到刚才读的那一行。</p>
+<a class="cta" href="PaperLing-macOS-arm64.zip" download><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 Mac 版</a>
+<small>v1.0.1　·　Apple Silicon　·　macOS 15+</small>
+</div>
+<div class="scene" aria-label="纸译操作示例">
+<svg class="land" viewBox="0 0 600 490" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x2=".3" y2="1"><stop stop-color="#ffdfbc"/><stop offset=".55" stop-color="#fff0d9"/><stop offset="1" stop-color="#ffb47d"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0h600v490H0z"/><circle cx="435" cy="145" r="93" fill="#fff7dc"/>
+<path d="m0 230 100-52 170 94 183-80 147-70v368H0" fill="#ffc697"/>
+<path d="m0 206 175 58 220 103 205-147v270H0" fill="#ffad78"/>
+<path d="M0 390 600 240v250H0" fill="#f68758"/><path d="m0 290 600 165v35H0" fill="#e9663e"/>
+<path d="m0 480 600-137v147H0" fill="#bd492e"/><path d="m0 490 470-74 130 74" fill="#993d2b"/>
+<path d="M-5 130Q80 45 176 100T370 91" fill="none" stroke="#b7512b" stroke-dasharray="5 6" opacity=".42"/>
+<g transform="translate(357 52) rotate(-10) scale(.84)"><path fill="#fb5a25" d="m0 0 47 21 23-16 19 10-13 3-14 34-60 14 24-24z"/><path fill="#cb3612" d="m0 0 62 52-36-10z"/><path fill="#fa862b" d="m2 66 24-24 36 10zM47 21 70 5l-8 47z"/><path fill="#ffa744" d="m70 5 19 10-13 3z"/></g>
+</svg>
+<div class="preview"><img id="example" src="window.png" alt="翻译窗口示例，See you tomorrow. 译为明天见。"></div>
+<div class="switch"><button type="button" aria-pressed="false">唤起</button><button type="button" aria-pressed="true">翻译结果</button></div>
+</div>
+</section>
+<section id="features" class="wrap block">
+<h2>三种方式，随手翻译</h2>
+<div class="columns">
+<article><kbd>⌥ Space</kbd><h3>输入或粘贴</h3><p>呼出输入框，停笔片刻就开始翻译。按 ⌘ 回车复制译文并收起窗口。</p></article>
+<article><kbd>⌥ D</kbd><h3>划词翻译</h3><p>在支持读取选区的应用里选中文字，译文显示在鼠标附近。长句也可以固定慢慢看。</p></article>
+<article><kbd>⌥ S</kbd><h3>截图识字</h3><p>遇到无法复制的图片或扫描件，框选要读的部分。先在 Mac 上识别文字，再翻译。</p></article>
+</div>
+</section>
+<section id="privacy" class="wrap block">
+<h2>原文交给谁，由你选</h2>
+<div class="columns">
+<article><h3>默认用 Apple 翻译</h3><p>无需注册纸译账号。默认自动识别原文，外语译成简体中文，中文译成英语。首次使用可能需要下载语言包。</p></article>
+<article><h3>五种可选云服务</h3><p>可自备密钥接入百度、火山、有道、腾讯或 DeepL。原文会发送给所选服务，失败时自动切换默认关闭。</p></article>
+<article><h3>最近 20 条留在本机</h3><p>密钥保存在 macOS 钥匙串。翻译记录仅保存在本机，可随时清空或关闭。手动输入无需辅助功能和录屏权限。</p></article>
+</div>
+</section>
+<section id="download" class="wrap block">
+<img src="icon.png" width="106" height="106" alt="折纸鸟"><h2>把纸译放进菜单栏</h2>
+<p>适用于 Apple Silicon 芯片的 Mac，需 macOS 15 或更高版本。</p>
+<a class="cta" download href="PaperLing-macOS-arm64.zip">下载纸译 v1.0.1　↓</a>
+<p>解压后将纸译拖入「应用程序」。当前为本地签名版，未经 Apple 公证，系统可能提示无法验证开发者。</p>
+<a href="SHA256SUMS">校验下载文件</a>　·　<a href="https://github.com/ekkoxusu/PaperLing/releases/tag/v1.0.1">GitHub 备用下载 ↗</a>
+</section>
+</main>
+<footer class="wrap"><strong>纸译 PaperLing</strong><a href="https://github.com/ekkoxusu/PaperLing">查看源码 ↗</a><a href="https://github.com/ekkoxusu/PaperLing/issues">问题反馈 ↗</a></footer>
+<script>
+const tabs=document.querySelectorAll('.switch button'), pic=document.querySelector('#example');
+tabs.forEach((tab,i)=>tab.onclick=()=>{
+ tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===tab)));
+ pic.src=i?'window.png':'empty.png';
+ pic.alt=i?'翻译窗口示例，See you tomorrow. 译为明天见。':'快捷键唤起输入框示例';
+});
+</script>
+</body></html>
