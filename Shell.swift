@@ -110,7 +110,7 @@ class Floating:NSPanel {
         if CommandLine.arguments.contains("--show") || (!prefs.bool(forKey:"seen") && !CommandLine.arguments.contains("--verify")) {
             show("");prefs.set(true,forKey:"seen")
         }
-        if CommandLine.arguments.contains("--settings") { preferences() }
+        if CommandLine.arguments.contains("--settings") || CommandLine.arguments.contains("--engines") { preferences() }
         #if PAPERLING_TEST
         if CommandLine.arguments.contains("--verify") {verify()}
         #endif

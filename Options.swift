@@ -9,9 +9,13 @@ struct Options:View {
     @ObservedObject var m:Model
     let shell:Shell
     let history:Bool
-    @State private var page = 0
+    @State private var page = CommandLine.arguments.contains("--engines") ? 1 : 0
     @State var query = ""
+    #if PAPERLING_TEST
+    @State var selected = providers.indices.first { CommandLine.arguments.contains("--guide-\($0)") } ?? 0
+    #else
     @State var selected = 0
+    #endif
     @State var values = ["",""]
     @State var message = ""
     @State var version = 0
@@ -74,7 +78,7 @@ struct Options:View {
                     }
                 }.padding()
             }
-        }.frame(width:600,height:520).preferredColorScheme(.light)
+        }.frame(width:history ? 600 : 700,height:history ? 520 : 584).preferredColorScheme(.light)
     }
     func binding(_ i:Int,_ mod:Bool)->Binding<Int>{
         Binding(get:{mod ? modIndex(i):keyIndex(i)},set:{v in
@@ -94,9 +98,8 @@ struct Options:View {
                 Button("设为默认引擎"){engine = selected;m.engine = selected}
             }.frame(width:160)
             Form {
-                Text(providers[selected]).font(.headline)
-                if selected==0 {Text("使用系统翻译。首次使用某个语种时，请按系统提示下载语言包。")}
-                else {
+                SetupHelp(provider: selected).id(selected)
+                if selected != 0 {
                     ForEach(fields[selected].indices,id:\.self){j in
                         SecureField(fields[selected][j],text:$values[j])
                     }
@@ -115,7 +118,7 @@ struct Options:View {
                         Button("移除",role:.destructive){store(true)}
                     }
                     Text(prefs.bool(forKey:"configured\(selected)") ? "已存入钥匙串，留空可测试已存密钥":"请填写官方 API 凭据").foregroundStyle(.secondary)
-                    Text(message)
+                    if !message.isEmpty {Text(message)}
                 }
                 Toggle("第三方引擎失败时自动切换",isOn:$fallback)
                 Text("启用后，原文会按左侧拖动顺序发给其他已配置的云服务。Apple 翻译不自动转发。").font(.caption).foregroundStyle(.secondary)
@@ -194,5 +197,41 @@ private struct PermissionSection: View {
         .onAppear(perform:refresh)
         .onReceive(NotificationCenter.default.publisher(for:NSApplication.didBecomeActiveNotification)) { _ in refresh() }
         .onReceive(NotificationCenter.default.publisher(for:NSWindow.didBecomeKeyNotification)) { _ in refresh() }
+    }
+}
+
+private struct SetupHelp: View {
+    let provider: Int
+    @State private var copied = false
+    private var guide: SetupGuide { SetupGuide.all[provider] }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(providers[provider]).font(.headline)
+
+            HStack(spacing: 14) {
+                Link(destination: guide.url) {
+                    Label(guide.action, systemImage: "arrow.up.right.square")
+                }
+                .help(guide.url.absoluteString)
+                Spacer()
+                Button {
+                    copyText(guide.prompt(for: provider))
+                    copied = true
+                } label: {
+                    Label(copied ? "已复制，粘贴到 AI" : "复制 AI 提示词",
+                          systemImage: copied ? "checkmark" : "doc.on.doc")
+                }
+                .buttonStyle(.bordered)
+                .help(guide.prompt(for: provider))
+                .task(id: copied) {
+                    guard copied else { return }
+                    try? await Task.sleep(for: .seconds(2))
+                    if !Task.isCancelled { copied = false }
+                }
+            }
+            Text(guide.prompt(for: provider).replacingOccurrences(of: "（" + guide.url.absoluteString + "）", with: ""))
+                .font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+        }.padding(.vertical, 4)
     }
 }

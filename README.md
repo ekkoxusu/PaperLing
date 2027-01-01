@@ -29,7 +29,7 @@ Apple 翻译首次使用可能要求下载语言包。请按系统提示下载�
 
 在源文件目录执行 ./build.sh，使用本机 Swift 编译器、macOS SDK 和 codesign，产物在上一级。请先退出正在运行的旧版。构建会替换同名应用。无需安装第三方库。
 
-离线接口测试可执行 swiftc Engines.swift Tests/main.swift -o /tmp/PaperLingFixtures && /tmp/PaperLingFixtures。
+离线接口测试可执行 swiftc Engines.swift SetupGuide.swift Tests/main.swift -o /tmp/PaperLingFixtures && /tmp/PaperLingFixtures。
 在独立副本中执行 ./build.sh -D PAPERLING_TEST 可启用 --verify 窗口自测。语言包缺失时自测使用示例译文，发布版不含该测试逻辑。
 
 ## 系统权限
@@ -39,3 +39,7 @@ Apple 翻译首次使用可能要求下载语言包。请按系统提示下载�
 ## 打包 DMG
 
 在 macOS 运行 ./build.sh 后，在独立 Python 环境安装 dmgbuild==1.6.7，再运行 ./packaging/make-dmg.sh。脚本会生成带拖拽提示和 Applications 快捷方式的磁盘映像，并校验映像。
+
+## 配置助手
+
+在设置 → 翻译引擎中选择服务，点击官方入口直接查看开通页面，或点「复制 AI 提示词」后粘贴到你使用的 AI。复制内容只包含操作说明、官方链接和字段名称。请仅在纸译本机填写凭据，测试连接后保存。Apple 翻译无需 API 凭据，提供语言包指南。
