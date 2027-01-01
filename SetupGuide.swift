@@ -21,18 +21,7 @@ struct SetupGuide {
         return intro + "，\(instruction)，说明在哪里获取 \(names) 以及如何在纸译中填写、测试连接并保存，请勿索取或展示真实密钥。"
     }
 
-    static let all = [
-        SetupGuide("语言包指南", "https://support.apple.com/zh-cn/guide/mac-help/mchldd8b3c15/mac",
-                   "无需密钥，首次使用请下载对应语言包"),
-        SetupGuide("开通百度翻译", "https://api.fanyi.baidu.com/product/11",
-                   "开通通用文本翻译 API 并进入管理控制台"),
-        SetupGuide("火山开通指南", "https://docs.volcengine.com/docs/machine-translation/36-open-service?lang=zh",
-                   "开通机器翻译并创建仅有翻译权限的访问密钥"),
-        SetupGuide("有道控制台", "https://ai.youdao.com/console/",
-                   "创建应用并关联文本翻译服务（API）"),
-        SetupGuide("腾讯云控制台", "https://console.cloud.tencent.com/tmt",
-                   "先确认账号支持 TextTranslate 文本翻译，再创建仅有翻译权限的子用户密钥"),
-        SetupGuide("DeepL 密钥页", "https://www.deepl.com/your-account/keys",
-                   "确认已开通 DeepL API 套餐并创建密钥")
-    ]
+    static let all = (Core.catalog["guides"] as! [[String:String]]).map {
+        SetupGuide($0["action"]!, $0["url"]!, $0["instruction"]!)
+    }
 }

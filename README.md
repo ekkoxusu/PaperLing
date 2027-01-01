@@ -2,7 +2,24 @@
 
 [官网](https://www.46666666.xyz/zhiyi/) · [下载 macOS 版](https://github.com/ekkoxusu/PaperLing/releases/latest/download/PaperLing-macOS-arm64.dmg) · [反馈](https://github.com/ekkoxusu/PaperLing/issues)
 
-用快捷键唤起的 macOS 菜单栏翻译工具。支持输入、划词和截图翻译。
+Rust 桌面预览版，支持 macOS 和 Windows。官网提供的是旧版 Mac 稳定包。
+
+## 两端共用的逻辑
+
+Rust 核心负责语言与引擎目录、五个云引擎请求签名和解析、默认翻译方向、失败切换顺序和最近 20 条去重。密钥由系统保管。切换云服务默认关闭。启用后原文可能发送给多个服务。安装 Rust stable 后运行 `cargo test --locked -p paperling-core`。
+
+## Windows 预览版
+
+目标为 Windows 10/11 x64，需 DirectX 12 支持。用 Rust stable MSVC 和 Visual Studio C++ 构建工具（含 Windows SDK），在仓库根目录执行 `cargo build --locked --release -p paperling`。程序在 `target/release/paperling.exe`。用户可直接运行 EXE，无需 Rust 环境。预览版未签名。
+
+- 首次启动进入设置，选择百度、火山、有道、腾讯或 DeepL，点官方链接或复制 AI 提示词，填写密钥，测试、保存并设为默认。没有 Apple 引擎。
+- Ctrl+Alt+Space 打开或隐藏，Ctrl+Alt+D 读取选中文字，Ctrl+Alt+S 进入截图翻译。也可用 Win+Shift+S 截图后点「识别剪贴板图片」，需本机安装 OCR 语言包。应用不持续监控剪贴板。
+- Enter 翻译，Shift+Enter 换行，Ctrl+Enter 复制并隐藏，Ctrl+R 交换语言，空白时按 ↑ 恢复最近原文。托盘菜单可打开历史、设置和退出。
+- 密钥保存在 Windows 凭据管理器，设置和历史在当前用户的 Software\PaperLing 注册表项。登录启动仅在用户打开开关后设置。更换 EXE 位置后需重新设置。Windows 与 Mac 数据互相独立。
+
+## macOS 预览版
+
+保留 SwiftUI、AppKit、Vision、Translation 和原有钥匙串标识。构建需要 Swift、macOS SDK 和 Rust stable。若签名变化，系统可能要求重新授权。
 
 ![纸译翻译窗口示例](site/window.png)
 
@@ -10,7 +27,7 @@
 
 macOS 15 或更高版本。当前二进制为 Apple Silicon 本机临时签名版本，未公证。双击 DMG，将左侧纸译拖到右侧的「应用程序」文件夹。复制完成后推出磁盘映像，从「应用程序」打开纸译。首次启动显示输入框。之后可用菜单栏折纸鸟图标或快捷键。移动应用后可能需要重新授权。
 
-## 操作
+## macOS 操作
 
 - ⌥ Space 打开或隐藏。优先尝试读取选区。若应用未通过辅助功能公开选中文字，可直接粘贴。
 - ⌥ D 划词翻译。需要在系统设置的隐私与安全中允许辅助功能。浮窗靠近鼠标。
@@ -29,8 +46,7 @@ Apple 翻译首次使用可能要求下载语言包。请按系统提示下载�
 
 在源文件目录执行 ./build.sh，使用本机 Swift 编译器、macOS SDK 和 codesign，产物在上一级。请先退出正在运行的旧版。构建会替换同名应用。无需安装第三方库。
 
-离线接口测试可执行 swiftc Engines.swift SetupGuide.swift Tests/main.swift -o /tmp/PaperLingFixtures && /tmp/PaperLingFixtures。
-在独立副本中执行 ./build.sh -D PAPERLING_TEST 可启用 --verify 窗口自测。语言包缺失时自测使用示例译文，发布版不含该测试逻辑。
+运行 ./test-mac.sh 可测试 Swift 与 Rust 之间的调用。在独立副本中执行 ./build.sh -D PAPERLING_TEST 可启用 --verify 窗口自测。语言包缺失时自测使用示例译文，发布版不含该测试逻辑。
 
 ## 系统权限
 

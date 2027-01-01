@@ -1,0 +1,32 @@
+name: Native desktop checks
+on:
+  push:
+    branches: [rust-desktop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo test --locked -p paperling-core
+      - run: cargo build --locked --release -p paperling
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PaperLing-Windows-x64
+          path: target/release/paperling.exe
+      - name: Start Windows binary and exercise tray, shortcuts and views
+        shell: pwsh
+        run: |
+          foreach ($arg in '--self-test','--ui-smoke') {
+            $p = Start-Process -PassThru -FilePath target/release/paperling.exe -ArgumentList $arg
+            if (!$p.WaitForExit(45000)) { $p.Kill(); throw "Timed out $arg" }
+            if ($p.ExitCode -ne 0) { throw "$arg exited $($p.ExitCode)" }
+            Write-Host "Passed $arg"
+          }
+          if (!(Test-Path smoke.ok)) {throw "Missing UI receipt"}
+          Get-Content smoke.ok

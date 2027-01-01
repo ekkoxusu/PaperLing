@@ -1,0 +1,16 @@
+[package]
+name = "paperling-core"
+version = "2.0.0-beta.1"
+edition = "2021"
+
+[lib]
+crate-type = ["rlib","staticlib"]
+
+[dependencies]
+serde_json = "1"
+sha2 = "0.10"
+hmac = "0.12"
+md-5 = "0.10"
+hex = "0.4"
+chrono = {version="0.4",default-features=false,features=["std"]}
+form_urlencoded = "1"

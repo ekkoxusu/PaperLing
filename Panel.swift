@@ -77,16 +77,14 @@ struct AppleTask:View {
             let lang = src==0 ? detect(q):codes[src]
             if !manual {
                 dst = max(1,prefs.integer(forKey:"target"))
-                if dst==1 && lang=="zh" {dst = 2}
+                dst = (try? Core.call(["op":"target","lang":lang,"id":dst])) ?? dst
             }
             let task = Job(text:q,from:codes[src],to:codes[dst])
             job = task;busy = true
             if lang==task.to {finish(task,q,engine);return}
             if engine==0 {apple = task;return}
-            var list = [engine]
-            if prefs.bool(forKey:"fallback") {
-                list += order.filter{$0 != engine && $0 != 0 && prefs.bool(forKey:"configured\($0)")}
-            }
+            let enabled = order.filter {prefs.bool(forKey:"configured\($0)")}
+            let list:[Int] = (try? Core.call(["op":"plan","id":engine,"order":enabled,"fallback":prefs.bool(forKey:"fallback")])) ?? [engine]
             for id in list {
                 guard !Task.isCancelled else{return}
                 do {finish(task,try await Cloud.run(id,q,task.from,task.to),id);return}
@@ -99,7 +97,14 @@ struct AppleTask:View {
         busy = false;output = result
         if id != engine {engine = id}
         if !CommandLine.arguments.contains("--verify") && !prefs.bool(forKey:"noHistory"){
-            history = Array(([Entry(input:task.text,output:result)]+history.filter{$0.input != task.text}).prefix(20))
+            func row(_ e:Entry)->[String:String] {["id":e.id.uuidString,"input":e.input,"output":e.output]}
+            let item = Entry(input:task.text,output:result)
+            if let rows:[[String:String]] = try? Core.call(["op":"remember","items":history.map(row),"item":row(item)]) {
+                history = rows.compactMap { r in
+                    guard let id = UUID(uuidString:r["id"] ?? ""),let source = r["input"],let output = r["output"] else{return nil}
+                    return Entry(id:id,input:source,output:output)
+                }
+            }
         }
         resize()
     }

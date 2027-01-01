@@ -1,0 +1,100 @@
+{
+  "providers": [
+    "Apple 翻译",
+    "百度翻译",
+    "火山翻译",
+    "有道翻译",
+    "腾讯翻译",
+    "DeepL"
+  ],
+  "fields": [
+    [],
+    [
+      "App ID",
+      "Secret Key"
+    ],
+    [
+      "Access Key ID",
+      "Secret Access Key"
+    ],
+    [
+      "应用 ID",
+      "应用密钥"
+    ],
+    [
+      "Secret ID",
+      "Secret Key"
+    ],
+    [
+      "API Key"
+    ]
+  ],
+  "codes": [
+    "auto",
+    "zh",
+    "en",
+    "ja",
+    "ko",
+    "fr",
+    "de",
+    "es",
+    "it",
+    "ru",
+    "pt",
+    "ar",
+    "th",
+    "vi",
+    "id",
+    "nl"
+  ],
+  "languages": [
+    "自动检测",
+    "简体中文",
+    "英语",
+    "日语",
+    "韩语",
+    "法语",
+    "德语",
+    "西班牙语",
+    "意大利语",
+    "俄语",
+    "葡萄牙语",
+    "阿拉伯语",
+    "泰语",
+    "越南语",
+    "印尼语",
+    "荷兰语"
+  ],
+  "guides": [
+    {
+      "action": "语言包指南",
+      "url": "https://support.apple.com/zh-cn/guide/mac-help/mchldd8b3c15/mac",
+      "instruction": "无需密钥，首次使用请下载对应语言包"
+    },
+    {
+      "action": "开通百度翻译",
+      "url": "https://api.fanyi.baidu.com/product/11",
+      "instruction": "开通通用文本翻译 API 并进入管理控制台"
+    },
+    {
+      "action": "火山开通指南",
+      "url": "https://docs.volcengine.com/docs/machine-translation/36-open-service?lang=zh",
+      "instruction": "开通机器翻译并创建仅有翻译权限的访问密钥"
+    },
+    {
+      "action": "有道控制台",
+      "url": "https://ai.youdao.com/console/",
+      "instruction": "创建应用并关联文本翻译服务（API）"
+    },
+    {
+      "action": "腾讯云控制台",
+      "url": "https://console.cloud.tencent.com/tmt",
+      "instruction": "先确认账号支持 TextTranslate 文本翻译，再创建仅有翻译权限的子用户密钥"
+    },
+    {
+      "action": "DeepL 密钥页",
+      "url": "https://www.deepl.com/your-account/keys",
+      "instruction": "确认已开通 DeepL API 套餐并创建密钥"
+    }
+  ]
+}
