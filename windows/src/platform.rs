@@ -54,7 +54,7 @@ pub fn save(id: usize, keys: &[String]) -> bool {
 }
 pub fn selection() -> windows::core::Result<String> {
     unsafe {
-        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        let _apartment = Apartment::enter()?;
         let automation: IUIAutomation =
             CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER)?;
         let elem = automation.GetFocusedElement()?;
@@ -67,13 +67,16 @@ pub fn selection() -> windows::core::Result<String> {
 }
 pub fn speak(text: String) {
     std::thread::spawn(move || unsafe {
-        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        let Ok(_apartment) = Apartment::enter() else {
+            return;
+        };
         if let Ok(voice) = CoCreateInstance::<_, ISpVoice>(&SpVoice, None, CLSCTX_ALL) {
             let _ = voice.Speak(&HSTRING::from(text), 16, None);
         }
     });
 }
 pub fn read_image() -> Result<String, String> {
+    let _apartment = Apartment::enter().map_err(|_| "无法启动系统 OCR")?;
     let mut clipboard = arboard::Clipboard::new().map_err(|_| "无法打开剪贴板")?;
     let img = clipboard
         .get_image()
@@ -172,4 +175,81 @@ pub fn translate(
     let json: Value =
         serde_json::from_reader(response.into_reader()).map_err(|_| "响应格式无效")?;
     paperling_core::parse(id, &json)
+}
+
+// After invoking the system snipper, wait for a change notification only.
+// Reading pixels is a separate explicit user action.
+pub fn capture_changed(cancel: &AtomicBool) -> bool {
+    use windows::core::w;
+    use windows::Win32::{
+        System::DataExchange::GetClipboardSequenceNumber,
+        UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL},
+    };
+    unsafe {
+        let prior = GetClipboardSequenceNumber();
+        let ok = ShellExecuteW(
+            None,
+            w!("open"),
+            w!("ms-screenclip:"),
+            None,
+            None,
+            SW_SHOWNORMAL,
+        );
+        if ok.0 as isize <= 32 {
+            return false;
+        }
+        for _ in 0..300 {
+            if cancel.load(Ordering::Relaxed) {
+                return false;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+            if GetClipboardSequenceNumber() != prior {
+                return true;
+            }
+        }
+        false
+    }
+}
+struct Apartment;
+impl Apartment {
+    fn enter() -> windows::core::Result<Self> {
+        unsafe {
+            windows::Win32::System::WinRT::RoInitialize(
+                windows::Win32::System::WinRT::RO_INIT_MULTITHREADED,
+            )?;
+        }
+        Ok(Self)
+    }
+}
+impl Drop for Apartment {
+    fn drop(&mut self) {
+        unsafe { windows::Win32::System::WinRT::RoUninitialize() }
+    }
+}
+
+use windows::Win32::{
+    Foundation::HWND,
+    UI::WindowsAndMessaging::{IsWindowVisible, ShowWindowAsync, SW_SHOWNOACTIVATE},
+};
+static ROOT: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
+
+pub fn set_window(cc: &eframe::CreationContext<'_>) {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    if let RawWindowHandle::Win32(w) = cc.window_handle().expect("native window").as_raw() {
+        ROOT.store(w.hwnd.get(), Ordering::Release)
+    }
+}
+pub fn visible() -> bool {
+    let hwnd = HWND(ROOT.load(Ordering::Acquire) as *mut _);
+    unsafe { IsWindowVisible(hwnd).as_bool() }
+}
+pub fn wake() {
+    // Hidden HWNDs can stop receiving redraws. Wake without activating so the
+    // source app retains focus until UI Automation has collected its selection.
+    let hwnd = HWND(ROOT.load(Ordering::Acquire) as *mut _);
+    if !hwnd.0.is_null() && !visible() {
+        unsafe {
+            let _ = ShowWindowAsync(hwnd, SW_SHOWNOACTIVATE);
+        }
+    }
 }

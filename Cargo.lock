@@ -2304,6 +2304,7 @@ dependencies = [
  "image",
  "native-tls",
  "paperling-core",
+ "raw-window-handle",
  "serde_json",
  "tray-icon",
  "ureq",

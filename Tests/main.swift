@@ -20,3 +20,14 @@ for (id,guide) in SetupGuide.all.enumerated() {
     precondition(id == 0 || prompt.contains("请勿索取"))
 }
 print("Six configuration prompts passed")
+let planned:[Int] = try Core.call(["op":"plan","order":[0,1,1,3,2],"fallback":true,"id":2])
+precondition(planned == [2,1,3])
+let target:Int = try Core.call(["op":"target","lang":"zh","id":1])
+precondition(target==2)
+var rows:[[String:String]] = []
+for i in 0...21 {
+    let entry = ["input":"记录\(i)","output":"翻译","id":UUID().uuidString]
+    rows = try Core.call(["op":"remember","items":rows,"item":entry])
+}
+precondition(rows.count==20 && rows.first?["input"]=="记录21" && rows.last?["input"]=="记录2")
+print("Swift/Rust history, routing and language tests passed")

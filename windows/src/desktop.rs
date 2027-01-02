@@ -56,6 +56,7 @@ fn pick(
 }
 enum Msg {
     Action(String),
+    Snipped(u64, bool),
     Read(u64, String),
     Result(u64, Result<(usize, String), String>),
     Test(usize, Result<String, String>),
@@ -96,7 +97,11 @@ struct App {
     had_focus: bool,
 }
 fn send(ctx: &Context, tx: &Sender<Msg>, m: Msg) {
+    let wake_window = matches!(&m, Msg::Action(_) | Msg::Read(..) | Msg::Snipped(..));
     let _ = tx.send(m);
+    if wake_window {
+        wake()
+    }
     ctx.request_repaint();
 }
 impl App {
@@ -243,6 +248,19 @@ impl App {
                 }
             }
             self.status = format!("快捷键 {label} 格式有误或已占用");
+            if let Ok(previous) = serde_json::from_value::<[String; 3]>(self.cfg["hotkeys"].clone())
+            {
+                for (k, _) in self.registered.drain(..) {
+                    let _ = self.manager.unregister(k);
+                }
+                for (i, old) in previous.iter().enumerate() {
+                    if let Ok(k) = old.parse::<HotKey>() {
+                        if self.manager.register(k).is_ok() {
+                            self.registered.push((k, i))
+                        }
+                    }
+                }
+            }
             return;
         }
         self.cfg["hotkeys"] = json!(self.hotkeys);
@@ -306,8 +324,24 @@ impl App {
             }
             "capture" => {
                 self.reset();
-                self.show("capture");
-                let _ = webbrowser::open("ms-screenclip:");
+                self.hide();
+                self.cancel = Arc::default();
+                let (tx, c, g, token) = (
+                    self.tx.clone(),
+                    self.ctx.clone(),
+                    self.generation,
+                    self.cancel.clone(),
+                );
+                thread::spawn(move || {
+                    thread::sleep(Duration::from_millis(160));
+                    if token.load(Ordering::Relaxed) {
+                        return;
+                    }
+                    let changed = capture_changed(&token);
+                    if !token.load(Ordering::Relaxed) {
+                        send(&c, &tx, Msg::Snipped(g, changed))
+                    }
+                });
             }
             "home" => {
                 self.reset();
@@ -353,10 +387,8 @@ impl App {
                 if token.load(Ordering::Relaxed) {
                     return;
                 }
-                if load(id).is_none() {
-                    continue;
-                }
-                match translate(id, &q, from, to, None, &token) {
+                let Some(keys) = load(id) else { continue };
+                match translate(id, &q, from, to, Some(keys), &token) {
                     Ok(s) => {
                         send(&ctx, &tx, Msg::Result(g, Ok((id, s))));
                         return;
@@ -371,6 +403,12 @@ impl App {
         while let Ok(m) = self.rx.try_recv() {
             match m {
                 Msg::Action(id) => self.action(id),
+                Msg::Snipped(g, changed) if self.generation == g => {
+                    self.show("capture");
+                    if !changed {
+                        self.status = "未检测到新截图，请先按 Win + Shift + S 截图".into()
+                    }
+                }
                 Msg::Read(g, s) if g == self.generation => {
                     self.show("home");
                     self.input = s;
@@ -711,6 +749,14 @@ impl eframe::App for App {
     fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
         self.receive();
         if let Some(frame) = self.smoke {
+            if frame < 15 || frame % 50 == 0 {
+                trace(&format!(
+                    "frame {frame}, page {}, logical {}, HWND {}",
+                    self.page,
+                    self.visible,
+                    visible()
+                ));
+            }
             self.smoke = Some(frame + 1);
             ctx.request_repaint_after(Duration::from_millis(100));
             match frame {
@@ -725,11 +771,15 @@ impl eframe::App for App {
                     let tx = self.tx.clone();
                     let c = ctx.clone();
                     thread::spawn(move || {
-                        thread::sleep(Duration::from_millis(300));
+                        thread::sleep(Duration::from_millis(450));
+                        trace(&format!("before wake, HWND visible = {}", visible()));
+                        if visible() {
+                            std::process::exit(21)
+                        }
                         send(&c, &tx, Msg::Action("home".into()))
                     });
                 }
-                12.. if self.visible => {
+                12.. if self.visible && visible() && self.page == "home" => {
                     std::fs::write(
                         "smoke.ok",
                         "3 registered hotkeys; settings, history, home, tray hide and reopen",
@@ -785,33 +835,62 @@ impl eframe::App for App {
                     .fill(Color32::from_rgb(250, 251, 253)),
             )
             .show(ctx, |ui| {
-                eg::ScrollArea::vertical().id_salt(&self.page).show(ui,|ui|{
- match self.page.as_str(){
- "settings"=>self.preferences(ui),
- "history"=>self.recent(ui),
- "capture"=>{
- ui.heading("截图翻译");
- ui.label("按 Win + Shift + S 框选区域，然后点击识别。仅识别出的文字会发送给当前引擎。");
- ui.horizontal(|ui|{
- if ui.button("识别剪贴板图片").clicked(){
- self.invalidate();self.status="正在本机识别…".into();
- let (c,tx,g)=(ctx.clone(),self.tx.clone(),self.generation);
- thread::spawn(move||match read_image(){
- Ok(text) if !text.trim().is_empty()=>send(&c,&tx,Msg::Read(g,text)),
- Ok(_)=>send(&c,&tx,Msg::Result(g,Err("未识别到文字".into()))),
- Err(e)=>send(&c,&tx,Msg::Result(g,Err(e)))});
- }
- if ui.button("取消").clicked(){self.hide()}
- });
- }
- _=>self.home(ui)
- }
- if !self.status.is_empty(){ui.colored_label(ACCENT,&self.status);}
- });
+                eg::ScrollArea::vertical()
+                    .id_salt(&self.page)
+                    .show(ui, |ui| {
+                        match self.page.as_str() {
+                            "settings" => self.preferences(ui),
+                            "history" => self.recent(ui),
+                            "capture" => {
+                                ui.heading("截图翻译");
+                                ui.label("确认使用当前剪贴板图片？识别出的文字会发送给当前引擎。");
+                                ui.horizontal(|ui| {
+                                    if ui.button("识别剪贴板图片").clicked() {
+                                        self.invalidate();
+                                        self.status = "正在本机识别…".into();
+                                        let (c, tx, g) =
+                                            (ctx.clone(), self.tx.clone(), self.generation);
+                                        thread::spawn(move || match read_image() {
+                                            Ok(text) if !text.trim().is_empty() => {
+                                                send(&c, &tx, Msg::Read(g, text))
+                                            }
+                                            Ok(_) => send(
+                                                &c,
+                                                &tx,
+                                                Msg::Result(g, Err("未识别到文字".into())),
+                                            ),
+                                            Err(e) => send(&c, &tx, Msg::Result(g, Err(e))),
+                                        });
+                                    }
+                                    if ui.button("取消").clicked() {
+                                        self.hide()
+                                    }
+                                });
+                            }
+                            _ => self.home(ui),
+                        }
+                        if !self.status.is_empty() {
+                            ui.colored_label(ACCENT, &self.status);
+                        }
+                    });
             });
     }
 }
+fn trace(line: &str) {
+    use std::io::Write;
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open("smoke.log")
+    {
+        let _ = writeln!(f, "{line}");
+    }
+}
 pub fn run() -> eframe::Result<()> {
+    if std::env::args().any(|s| s == "--ui-smoke") {
+        trace("enter main");
+        std::panic::set_hook(Box::new(|info| trace(&info.to_string())));
+    }
     if std::env::args().any(|s| s == "--self-test") {
         assert_eq!(detect("明天见。"), "zh");
         assert_eq!(target("zh", 1), 2);
@@ -834,6 +913,9 @@ pub fn run() -> eframe::Result<()> {
     eframe::run_native(
         "PaperLing",
         opts,
-        Box::new(|cc| Ok(Box::new(App::new(&cc.egui_ctx)))),
+        Box::new(|cc| {
+            set_window(cc);
+            Ok(Box::new(App::new(&cc.egui_ctx)))
+        }),
     )
 }

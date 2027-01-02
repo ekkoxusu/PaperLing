@@ -194,7 +194,7 @@ class Floating:NSPanel {
     func resize(){
         var f = panel.frame;f.size.height = m.height;f.origin.y = max(screen.minY,top-m.height)
         guard f != panel.frame else{return}
-        if panel.isVisible && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+        if panel.isVisible && panel.isKeyWindow && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             NSAnimationContext.runAnimationGroup { context in
                 context.duration = 0.15
                 panel.animator().setFrame(f,display:true)
